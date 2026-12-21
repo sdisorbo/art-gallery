@@ -1,6 +1,4 @@
-# Deploys the site to GitHub Pages on every push to main.
-# Stamps each CSS/JS URL (?v=...) with the commit id so browsers never reuse stale files,
-# and leaves the unprocessed upload folders and developer files out of the published site.
+# This site moved to https://art-by-rileygrace.github.io/Gallery/ . This repo now only publishes a redirect page.
 name: Deploy site
 on:
   push:
@@ -21,15 +19,13 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Stamp asset versions
+      - name: Publish only the redirect page (the site now lives at art-by-rileygrace.github.io/Gallery)
         run: |
-          V="${GITHUB_SHA::10}"
-          grep -rlE '\?v=[A-Za-z0-9]+' --include='*.html' --include='*.js' . | xargs -r sed -i -E "s/\?v=[A-Za-z0-9]+/?v=${V}/g"
-          echo "stamped ${V}"
-      - name: Remove files that should not be published
-        run: rm -rf inbox queue blocked scripts docs README.md .github .git
+          mkdir dist
+          cp redirect/index.html redirect/404.html dist/
+          touch dist/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: dist
       - id: deployment
         uses: actions/deploy-pages@v4
